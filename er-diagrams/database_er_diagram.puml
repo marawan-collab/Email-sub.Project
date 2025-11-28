@@ -1,0 +1,78 @@
+@startuml Email_List_Subscription_ER_Diagram
+!theme plain
+skinparam linetype ortho
+skinparam shadowing false
+
+title Email List Subscription Project - Entity Relationship Diagram
+
+entity "departments" as dept {
+  * department_id : INT <<PK>>
+  --
+  * department_name : VARCHAR(100) <<UNIQUE>>
+  description : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "employees" as emp {
+  * employee_id : INT <<PK>>
+  --
+  * first_name : VARCHAR(50)
+  * last_name : VARCHAR(50)
+  * email : VARCHAR(100) <<UNIQUE>>
+  phone : VARCHAR(20)
+  * position : VARCHAR(100)
+  * department_id : INT <<FK>>
+  * is_supervisor : BOOLEAN
+  * is_head_of_department : BOOLEAN
+  hire_date : DATE
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+entity "email_subscriptions" as email {
+  * subscription_id : INT <<PK>>
+  --
+  * email : VARCHAR(100) <<UNIQUE>>
+  first_name : VARCHAR(50)
+  last_name : VARCHAR(50)
+  * subscribed_at : TIMESTAMP
+  * status : ENUM('active', 'unsubscribed', 'bounced')
+  source : VARCHAR(50)
+  ip_address : VARCHAR(45)
+  user_agent : TEXT
+  notes : TEXT
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+dept ||--o{ emp : "has employees"
+dept }o--|| emp : "has head (1:1)"
+dept }o--o{ emp : "has supervisors (1:N)"
+
+note right of dept
+  **Business Rules:**
+  - Each department has at least 1 supervisor
+  - Each department has exactly 1 head
+  - Department name must be unique
+end note
+
+note right of emp
+  **Business Rules:**
+  - Employee must belong to a department
+  - An employee can be a supervisor
+  - Only one employee per department 
+    can be head_of_department
+  - Employee email must be unique
+end note
+
+note right of email
+  **Business Rules:**
+  - All newsletter emails stored here
+  - Email address must be unique
+  - Default status is 'active'
+  - Tracks subscription source and metadata
+end note
+
+@enduml
+
